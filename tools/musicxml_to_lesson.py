@@ -35,7 +35,8 @@ for mi, m in enumerate(measures):
             if t is not None:
                 beats = int(t.find('beats').text); beat_type = int(t.find('beat-type').text)
         elif tag == 'backup':
-            cur -= int(el.find('duration').text) / div
+            # 2026-12-09 イマジン: Piano Sheet Converter の新しい書き出しは、和音の音まで足した長さで戻す（小節の頭より前へ行く）。頭より前には戻さない
+            cur = max(0.0, cur - int(el.find('duration').text) / div)
         elif tag == 'forward':
             cur += int(el.find('duration').text) / div; mlen = max(mlen, cur)
         elif tag == 'direction':

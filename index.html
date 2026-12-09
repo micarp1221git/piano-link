@@ -287,6 +287,8 @@ summary{cursor:pointer;font-size:13px;color:var(--muted);min-height:32px}
 <script src="lesson-data-itsumo.js?v=20261126b"></script>
 <script src="lesson-data-overdrive-audio.js?v=20261127a"></script>
 <script src="lesson-data-overdrive-mix.js?v=20261126b"></script>
+<!-- AUTO-SONGS: tools/add_song.py が書き直す（~/オンラインピアノ に譜面を置くと曲が足される） -->
+<!-- /AUTO-SONGS -->
 <script src="lesson-core.js?v=20261126b"></script>
 <script src="lesson-audio.js?v=20261126b"></script>
 <script src="lesson-ui.js?v=20261126b"></script>
@@ -581,6 +583,14 @@ const OD_AUDIO = { ...OD_PRESET, name: "OverDrive（音源から読んだ試し�
 // 11/26 みかさん「もともと作っておいたオーバードライブを参考に、何がずれてるのか確認できませんか」→ 合わせた版＝右手はいまのレッスン版（overdrive-v1）のまま・左手は音源から読んだベース・歌の前にカウント
 const OD_MIX = { ...OD_PRESET, name: "OverDrive（右手は譜面・ベースは音源）", scoreId: "overdrive-m1", rh: "score", lh: "score", swing: "straight", countIn: false, leadBars: 2, order: [] };
 PRESETS.push(OD_AUDIO, OD_MIX); // preset:13 / preset:14
+// 2026-12-09 みかさん「楽曲のデータをオンラインピアノフォルダに入れたら自動で作ってくれるシステム」→ songs/*.js（tools/add_song.py が作る）の曲を足す。
+//   1曲＝レッスン版（右手も左手も譜面どおり）＋コード譜。区切りの名前は add_song.py が節とコードを見比べて付けた（耳では確かめていない）
+const AUTO_SONGS = (window.PIANO_AUTO_SONGS || []).map(a => {
+  const preset = presetFromText(a.preset);
+  const lesson = { ...preset, name: a.lessonName, scoreId: a.scoreId, rh: "score", lh: "score", countIn: false, leadBars: 2, order: [] };
+  PRESETS.push(lesson, preset);
+  return { key: a.key, lesson, preset };
+});
 
 // ---- 伴奏：音の並びを作る（先生・生徒の両方で同じ計算） ----
 // 拍は4分音符=1。barOffs は小節の中で音を出す位置
@@ -827,10 +837,12 @@ function setupAcc(send) {
     add("preset:12", ITSUMO_LESSON.name);
     add("preset:13", OD_AUDIO.name);
     add("preset:14", OD_MIX.name);
+    AUTO_SONGS.forEach(a => add("preset:" + PRESETS.indexOf(a.lesson), a.lesson.name));
     add("preset:6", OD_PRESET.name);
     add("preset:8", TGB_PRESET.name);
     add("preset:10", ROUKA_PRESET.name);
     add("preset:11", ITSUMO_PRESET.name);
+    AUTO_SONGS.forEach(a => add("preset:" + PRESETS.indexOf(a.preset), a.preset.name));
     add("", SAMPLE.name);
     Object.keys(savedSongs()).sort().forEach(n => add(n, n));
     l.value = sel != null && [...l.options].some(o => o.value === sel) ? sel : Object.hasOwn(savedSongs(),song.name) ? song.name : "preset:"+Math.max(0,PRESETS.findIndex(p=>p.name===song.name));
@@ -1293,6 +1305,7 @@ function student(code) {
 // 2026-11-18 みかさん「このOverDriveを実際のレッスン生がパソコンだかスマホだかで開けるようにしておいて」
 const params = new URLSearchParams(location.search);
 const PRACTICE_SONGS = { overdrive: OD_LESSON, timegoesby: TGB_LESSON, rouka: ROUKA_LESSON, itsumo: ITSUMO_LESSON, odtest: OD_AUDIO, odmix: OD_MIX, merry: MERRY_LESSON, tsutsumi: LESSON_PRESET };
+AUTO_SONGS.forEach(a => { if (!PRACTICE_SONGS[a.key]) PRACTICE_SONGS[a.key] = a.lesson; });
 // 先生の今の設定をURLに入れる（r=メロディの音量・l=伴奏の音量・bpm・key・rh・lh）。開いた側は cleanSong で範囲を確かめてから使う
 const PRACTICE_FIELDS = { r: "rightVolume", l: "leftVolume", bpm: "bpm", key: "key", rh: "rh", lh: "lh", vr: "vocalRh", sw: "swing", tail: "tailBars" };
 const PRACTICE_TEXT = ["rh", "lh", "vr", "sw"];
