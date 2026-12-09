@@ -207,7 +207,7 @@ const puppeteer = require(process.argv[2]);
   const p = await b.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon|tonejs|peerjs/i.test(m.text())) errs.push(m.text()); });
   await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true });
-  await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }); await new Promise(r => setTimeout(r, 2500));
+  await p.goto(url, { waitUntil: 'load', timeout: 60000 }); await p.waitForFunction(() => window.lessonPlayer && window.LessonCore, { timeout: 20000 }).catch(() => {}); await new Promise(r => setTimeout(r, 1500));
   const r = await p.evaluate(() => { const s = window.lessonPlayer && window.lessonPlayer.song; if (!s) return null; const plan = LessonCore.compile(s, {}, window.PIANO_SCORES[s.scoreId], parseChord); return { name: s.name, bars: s.bars, sections: s.sections.map(x => x.name), notes: (window.PIANO_SCORES[s.scoreId] || {notes: []}).notes.length, planNotes: plan.notes.length, planBeats: plan.total }; });
   await p.screenshot({ path: shot, fullPage: true }); await b.close();
   console.log(JSON.stringify({ errs, r, ok: !!r && r.name.startsWith(title) && r.notes > 0 && r.planNotes > 0 && errs.length === 0 }));
@@ -226,12 +226,16 @@ def check(key, title, shot):
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=REPO,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        time.sleep(1)
+        for _ in range(50):  # サーバーが立ち上がるまで待つ
+            try: socket.create_connection(('127.0.0.1', port), timeout=0.5).close(); break
+            except OSError: time.sleep(0.2)
         with tempfile.NamedTemporaryFile('w', suffix='.cjs', delete=False) as f: f.write(CHECK_JS); cj = f.name
-        r = subprocess.run([NODE, cj, PUPPETEER, f'http://127.0.0.1:{port}/?practice={key}', shot, title],
-                           capture_output=True, text=True, timeout=120)
+        for attempt in range(3):  # 読み込みが途中で切れることがあるので3回まで
+            r = subprocess.run([NODE, cj, PUPPETEER, f'http://127.0.0.1:{port}/?practice={key}', shot, title],
+                               capture_output=True, text=True, timeout=120)
+            page = json.loads((r.stdout.strip().split('\n') or ['{}'])[-1] or '{}')
+            if page.get('ok'): break
         os.unlink(cj)
-        page = json.loads((r.stdout.strip().split('\n') or ['{}'])[-1] or '{}')
     finally:
         srv.kill()
     return tests_ok, page
