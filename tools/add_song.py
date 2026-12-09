@@ -2,7 +2,8 @@
 """耳コピ譜（Piano Sheet Converter の MusicXML）1つから、オンラインピアノに曲を1曲足す。
 
 使い方: python3 add_song.py <譜面.xml|.musicxml|.mxl> [--name 曲名] [--key 英数字] [--audio 音源] [--no-git]
-  作る物  … songs/<key>.js（音符＋コード譜＋区切り）・index.html の AUTO-SONGS の行
+  作る物  … songs/<key>.js（音符＋コード譜＋区切り＋イントロの右手の刻み）・index.html の AUTO-SONGS の行
+  python3 add_song.py --refresh-riff songs/<key>.js … できている曲にイントロの刻みだけ足し直す（2026-12-09）
   確かめ  … node --test ／ ひとりで練習のページを headless Chrome で開いてエラーが無いか（スクショも残す）
   出す    … git commit → push（GitHub Pages）。--no-git なら手元だけ
   標準出力の最後の行 … 結果の JSON（url・区切りの名前・小節数・テンポ・確かめた結果）
@@ -163,6 +164,45 @@ def name_sections(score, secs):
     return out
 
 
+def intro_riff(score, named):
+    """イントロの右手の「和音の刻み」（1小節の中の打つ位置と長さ・和音の一番低い音）を読む。無ければ None。
+    2026-12-09 みかさん（イマジン）「イントロや間奏の伴奏のままAメロに行けた方がいい。急に音数が減って肩透かし」
+    → 耳コピ譜は歌うところで右手がメロディーだけになる。アプリはこの刻みを歌うところに足す（lesson-core.js の vocalRh 'riff'）。音符そのものは作らない"""
+    meter = score['meter']
+    intro = [s for s in named if s['name'].startswith('イントロ')]
+    if not intro: return None
+    s = intro[0]; pats, lows = {}, []
+    for b in range(s['start'], s['start'] + s['len']):
+        lo, hi = b * meter, (b + 1) * meter; on = {}
+        for st, m, l, h in score['notes']:
+            if h == 1 and lo - 1e-6 <= st < hi - 1e-6: on.setdefault(round(st - lo, 4), []).append((m, l))
+        if len(on) < 3 or any(len(v) < 2 for v in on.values()): continue  # 和音だけで刻んでいる小節だけ
+        hits = tuple(sorted((o, round(min(x[1] for x in v), 4)) for o, v in on.items()))
+        pats[hits] = pats.get(hits, 0) + 1; lows += [min(x[0] for x in v) for v in on.values()]
+    if not pats: return None
+    best, n = max(pats.items(), key=lambda kv: kv[1])
+    if n < 2: return None
+    return {'hits': [list(h) for h in best], 'low': sorted(lows)[len(lows) // 2], 'from': s['name']}
+
+
+def refresh_riff(path):
+    """できている songs/<曲>.js に、イントロの刻み（score.riff）と右手の設定（lesson）を足し直す（曲を作り直さない）"""
+    txt = open(path, encoding='utf-8').read().split('\n')
+    i = next(k for k, l in enumerate(txt) if l.startswith('window.PIANO_SCORES['))
+    j = next(k for k, l in enumerate(txt) if l.startswith('window.PIANO_AUTO_SONGS.push('))
+    head, score = txt[i].split('=', 1); score = json.loads(score.rstrip(';'))
+    song = json.loads(re.search(r'push\((\{.*\})\);', txt[j]).group(1))
+    named = [{'name': x['mark'], 'start': x['start'], 'len': x['len']} for x in parse_sections(song['preset']['text'].split('\n'))]
+    riff = intro_riff(score, named)
+    score.pop('riff', None); song.pop('lesson', None)
+    if riff: score['riff'] = riff; song['lesson'] = {'rh': 'song', 'vocalRh': 'riff'}
+    txt[i] = head + '=' + json.dumps(score, ensure_ascii=False, separators=(',', ':')) + ';'
+    txt[j] = 'window.PIANO_AUTO_SONGS.push(' + json.dumps(song, ensure_ascii=False, separators=(',', ':')) + ');'
+    open(path, 'w', encoding='utf-8').write('\n'.join(txt))
+    write_index()
+    return riff
+
+
 def build_text(secs, named):
     cells = [c for s in secs for c in s['cells']]
     return '\n'.join(f'[{s["name"]}] | ' + ' | '.join(cells[s['start']:s['start'] + s['len']]) + ' |' for s in named)
@@ -247,6 +287,8 @@ def git(*a):
 
 def main():
     ap = argparse.ArgumentParser()
+    if len(sys.argv) == 3 and sys.argv[1] == '--refresh-riff':  # できている曲に刻みだけ足し直す
+        print(json.dumps(refresh_riff(sys.argv[2]), ensure_ascii=False)); return 0
     ap.add_argument('xml'); ap.add_argument('--name'); ap.add_argument('--key'); ap.add_argument('--audio')
     ap.add_argument('--no-git', action='store_true'); ap.add_argument('--shot')
     a = ap.parse_args()
@@ -269,6 +311,9 @@ def main():
     song = {'key': key, 'title': title, 'scoreId': sid, 'lessonName': f'{title}（レッスン版）',
             'preset': {'name': f'{title}（コード譜）', 'meter': score['meter'], 'bpm': bpm, 'key': 0, 'rh': 'arp', 'lh': 'w', 'text': text},
             'made': time.strftime('%Y-%m-%d %H:%M'), 'source': os.path.basename(nfc(a.xml))}
+    riff = intro_riff(score, named)
+    if riff:  # 歌うところも、イントロの右手の刻みを続ける（メロディーは譜面どおり）
+        score['riff'] = riff; song['lesson'] = {'rh': 'song', 'vocalRh': 'riff'}
     os.makedirs(SONGS, exist_ok=True)
     with open(os.path.join(SONGS, key + '.js'), 'w', encoding='utf-8') as f:
         f.write(f'// {title}: tools/add_song.py が {song["made"]} に {song["source"]} から作った（区切りの名前は自動・耳では未確認）\n')

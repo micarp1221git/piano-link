@@ -147,3 +147,15 @@ test('click: one tick per beat during the song, accent on beat 1 (2026-11-17)',(
  assert.equal(ticks.length,p.total);assert.equal(ticks[0][1],84);assert.equal(ticks[1][1],79);assert.equal(ticks[4][1],84);
  s.click=false;assert.equal(compile(s,{}).notes.filter(n=>n[3]===0).length,0);
 });
+test('riff: sung bars keep the melody and add the intro chord rhythm below it (2026-12-09 イマジン)',()=>{
+ const sc={id:'t-riff',bars:2,meter:4,riff:{hits:[[0,.5],[1,.5],[2,.5],[3,.5]],low:59},
+  notes:[[0,59,.5,1],[0,62,.5,1],[0,66,.5,1],[4,66,1,1],[5,69,1,1]]};
+ const s={bars:2,meter:4,key:0,rh:'song',lh:'off',vocalRh:'riff',scoreId:'t-riff',scoreMap:[0,1],swing:'straight',
+  chords:[{sym:'D',bar:0,beat:0}],sections:[{id:'i',name:'イントロ',start:0,end:0,sing:false},{id:'a',name:'Aメロ',start:1,end:1}]};
+ const out=C.notesForSong(s,sc,parse);
+ assert.equal(out.filter(n=>n[0]<4).length,3); // intro: score only
+ const sung=out.filter(n=>n[0]>=4);
+ assert.ok(sung.some(n=>n[0]===4&&n[1]===66&&n[4]>.6)&&sung.some(n=>n[0]===5&&n[1]===69)); // melody intact
+ const chords=sung.filter(n=>n[4]<.6);assert.equal(chords.length,12); // 4 hits x D triad
+ assert.ok(chords.every(n=>n[1]<66));
+});

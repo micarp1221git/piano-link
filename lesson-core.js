@@ -25,7 +25,7 @@
       rh: RH.includes(o.rh) && (attached || !['score','song'].includes(o.rh)) ? o.rh : 'q',
       lh: LH.includes(o.lh) && (attached || !['score','groove','kizami'].includes(o.lh)) ? o.lh : 'q',
       // 2026-11-19 このMacの中だけの版（Vault 20261109_レッスン版）から移した: 歌に合わせる右手・この曲の刻み・はね具合
-      vocalRh: ['comp','guide','soft','off'].includes(o.vocalRh) ? o.vocalRh : 'comp',
+      vocalRh: ['comp','guide','soft','riff','off'].includes(o.vocalRh) ? o.vocalRh : 'comp',
       swing: ['straight','light','hard'].includes(o.swing) ? o.swing : 'light',
       leadBars: [0,1,2].includes(+o.leadBars) ? +o.leadBars : 2,
       // 2026-11-19 みかさん「サビまでで終わるのはいいけど、次の間奏の頭の1、2小節は流しておいてほしい」＝弾く順番の最後のあと、続きを何小節か足して止まる
@@ -132,6 +132,26 @@
           else if (song.vocalRh==='soft') out.push([n[0],n[1],n[2],1,n[4]*.42]);
           // 2026-11-19 みかさん「メロディが聞こえにくかった」→ ガイドメロディーは譜面より少し強く（1.3倍・左手の刻みより前に出る）
           else if (song.vocalRh==='guide') out.push([n[0],n[1],n[2],1,Math.min(1,n[4]*1.3)]);
+          else if (song.vocalRh==='riff') out.push(n);
+        }
+        // 2026-12-09 みかさん（イマジン）「イントロや間奏の伴奏のままAメロに行けた方がいい。急に音数が減って肩透かし」
+        //   ＝歌うところも、譜面のメロディーはそのまま＋イントロの右手の刻み（score.riff：tools/add_song.py がイントロから読んだリズムと高さ）を、その小節のコードで続ける。
+        //   和音はメロディーより下に置く（メロディーの一番低い音以上の音は1オクターブ下げる）
+        if (song.vocalRh==='riff') {
+          const R = score && score.id === song.scoreId && score.riff;
+          const hits = R && Array.isArray(R.hits) && R.hits.length ? R.hits : KZ.chord, low = R && Number.isFinite(R.low) ? R.low : 55;
+          const melLow = new Map();
+          for (const n of mapped) if (n[3]===1) { const b=Math.floor(n[0]/song.meter+EPS); melLow.set(b, Math.min(melLow.get(b) ?? 999, n[1]-song.key)); }
+          for (let bar=0; bar<song.bars; bar++) {
+            if (!singAt(song,bar)) continue;
+            for (const [off,dur] of hits) {
+              const p=bar*song.meter+off; if (off>=song.meter-EPS || p+EPS>=total) continue;
+              const c=chordAt(song,p), ch=c&&parseChord(c.sym); if (!ch || ch.rest) continue;
+              const top=melLow.get(bar) ?? 999;
+              [...new Set(ch.iv.map(iv=>{ let m=low+((ch.root+iv-low)%12+12)%12; if (m>=top) m-=12; return m; }))]
+                .forEach(m=>out.push([p,m+song.key,Math.min(dur,song.meter-off,total-p)*.95,1,.5]));
+            }
+          }
         }
         if (song.vocalRh==='comp') grooveBars(KZ.chord, (bar,p,dur,ch,ahead) => {
           if (!singAt(song,bar)) return;

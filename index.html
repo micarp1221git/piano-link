@@ -211,7 +211,7 @@ summary{cursor:pointer;font-size:13px;color:var(--muted);min-height:32px}
     <div class="row" id="rhRow"><span class="label" style="margin:0">右手</span><button data-v="song">歌に合わせる</button><button data-v="score">譜面どおり</button><button data-v="off">なし</button>
       <button data-v="q">4分で刻む</button><button data-v="e">8分で刻む</button><button data-v="arp">アルペジオ</button><button data-v="hold">伸ばす</button>
     </div>
-    <div class="row" id="vocalRhRow" style="margin-top:8px"><span class="label" style="margin:0">歌うところの右手</span><button data-v="comp">コードを刻む</button><button data-v="guide">刻み＋ガイドメロディー</button><button data-v="soft">メロディーを小さく</button><button data-v="off">お休み</button></div>
+    <div class="row" id="vocalRhRow" style="margin-top:8px"><span class="label" style="margin:0">歌うところの右手</span><button data-v="comp">コードを刻む</button><button data-v="guide">刻み＋ガイドメロディー</button><button data-v="soft">メロディーを小さく</button><button data-v="riff">メロディー＋前奏の刻み</button><button data-v="off">お休み</button></div>
     <div class="row" id="swingRow" style="margin-top:8px"><span class="label" style="margin:0">はね具合</span><button data-v="straight">はねない</button><button data-v="light">軽くはねる</button><button data-v="hard">強くはねる</button></div>
     <div class="row" id="lhRow" style="margin-top:8px"><span class="label" style="margin:0">左手</span><button data-v="kizami">この曲の刻み</button><button data-v="groove">この曲のリズム</button><button data-v="score">譜面どおり</button><button data-v="e">8分</button><button data-v="arp">アルペジオ</button><button data-v="off">なし</button>
       <button data-v="q">4分</button><button data-v="back">2・4拍目に和音</button><button data-v="h">2分</button><button data-v="w">全音符</button><button data-v="dot">ターーン・タ・ターーン</button>
@@ -288,7 +288,7 @@ summary{cursor:pointer;font-size:13px;color:var(--muted);min-height:32px}
 <script src="lesson-data-overdrive-audio.js?v=20261127a"></script>
 <script src="lesson-data-overdrive-mix.js?v=20261126b"></script>
 <!-- AUTO-SONGS: tools/add_song.py が書き直す（~/オンラインピアノ に譜面を置くと曲が足される） -->
-<script src="songs/imagine.js?v=a5192adb"></script>
+<script src="songs/imagine.js?v=43225134"></script>
 <!-- /AUTO-SONGS -->
 <script src="lesson-core.js?v=20261126b"></script>
 <script src="lesson-audio.js?v=20261126b"></script>
@@ -588,7 +588,8 @@ PRESETS.push(OD_AUDIO, OD_MIX); // preset:13 / preset:14
 //   1曲＝レッスン版（右手も左手も譜面どおり）＋コード譜。区切りの名前は add_song.py が節とコードを見比べて付けた（耳では確かめていない）
 const AUTO_SONGS = (window.PIANO_AUTO_SONGS || []).map(a => {
   const preset = presetFromText(a.preset);
-  const lesson = { ...preset, name: a.lessonName, scoreId: a.scoreId, rh: "score", lh: "score", countIn: false, leadBars: 2, order: [] };
+  // 2026-12-09 イマジン「イントロや間奏の伴奏のままAメロに」→ a.lesson（add_song.py が書く）で右手の弾き方を上書き。イントロに和音の刻みがある曲は rh:"song"＋vocalRh:"riff"
+  const lesson = { ...preset, name: a.lessonName, scoreId: a.scoreId, rh: "score", lh: "score", countIn: false, leadBars: 2, order: [], ...(a.lesson || {}) };
   PRESETS.push(lesson, preset);
   return { key: a.key, lesson, preset };
 });
