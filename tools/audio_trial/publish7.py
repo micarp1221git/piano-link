@@ -1,0 +1,40 @@
+# -*- coding: utf-8 -*-
+"""AIが音源を聞いて書いた譜面（MusicXML・歌＋コーラス＋ピアノ2段）を、試しの曲データにする。2026-12-13 イマジン
+  右手 = 歌のパート（1つ目）＋ピアノの上の段／左手 = ピアノの下の段。コーラスと歌詞は入れない
+使い方: python3 publish7.py <譜面.musicxml> <score_id> <出力.js>"""
+import sys, json
+import xml.etree.ElementTree as ET
+SRC, SID, OUT = sys.argv[1:4]
+root = ET.parse(SRC).getroot(); names = {p.get("id"): p.findtext("part-name") for p in root.iter("score-part")}
+out = []; bars = 0
+for part in root.findall("part"):
+    nm = names[part.get("id")]
+    if nm not in ("Voice", "Piano"): continue
+    div = 1; t = 0.0; open_ = {}; ms = part.findall("measure"); bars = max(bars, len(ms))
+    for m in ms:
+        cur = 0.0; last = 0
+        for el in m:
+            if el.tag == "attributes" and el.find("divisions") is not None: div = int(el.findtext("divisions"))
+            elif el.tag == "backup": cur -= int(el.findtext("duration")) / div
+            elif el.tag == "forward": cur += int(el.findtext("duration")) / div
+            elif el.tag == "note":
+                if el.find("duration") is None: continue
+                d = int(el.findtext("duration")) / div
+                if el.find("chord") is not None: cur -= last
+                p = el.find("pitch")
+                if p is not None:
+                    mid = 12 * (1 + int(p.findtext("octave"))) + "C D EF G A B".index(p.findtext("step")) + int(float(p.findtext("alter", "0")))
+                    hand = 2 if nm == "Piano" and el.findtext("staff") == "2" else 1
+                    ties = [x.get("type") for x in el.findall("tie")]; key = (mid, hand, nm)
+                    if "stop" in ties and key in open_:
+                        open_[key][2] = round(t + cur + d - open_[key][0], 4)
+                        if "start" not in ties: del open_[key]
+                    else:
+                        n = [round(t + cur, 4), mid, round(d, 4), hand]; out.append(n)
+                        if "start" in ties: open_[key] = n
+                cur += d; last = d
+        t += 4.0
+d = {"id": SID, "bars": bars, "meter": 4, "notes": sorted(out)}
+if max(n[0] + n[2] for n in out) > bars * 4 + 1e-6: sys.exit("小節からはみ出す音があるので書きません")
+open(OUT, "w").write("window.PIANO_SCORES=window.PIANO_SCORES||{};\nwindow.PIANO_SCORES[\"%s\"]=" % SID + json.dumps(d, separators=(",", ":")) + ";\n")
+print("小節", bars, "右手", sum(n[3] == 1 for n in out), "左手", sum(n[3] == 2 for n in out))
