@@ -287,6 +287,7 @@ summary{cursor:pointer;font-size:13px;color:var(--muted);min-height:32px}
 <script src="lesson-data-itsumo.js?v=20261126b"></script>
 <script src="lesson-data-overdrive-audio.js?v=20261127a"></script>
 <script src="lesson-data-overdrive-mix.js?v=20261126b"></script>
+<script src="lesson-data-overdrive-codex.js?v=20261213a"></script>
 <!-- AUTO-SONGS: tools/add_song.py が書き直す（~/オンラインピアノ に譜面を置くと曲が足される） -->
 <script src="songs/imagine.js?v=43225134"></script>
 <!-- /AUTO-SONGS -->
@@ -584,6 +585,8 @@ const OD_AUDIO = { ...OD_PRESET, name: "OverDrive（音源から読んだ試し�
 // 11/26 みかさん「もともと作っておいたオーバードライブを参考に、何がずれてるのか確認できませんか」→ 合わせた版＝右手はいまのレッスン版（overdrive-v1）のまま・左手は音源から読んだベース・歌の前にカウント
 const OD_MIX = { ...OD_PRESET, name: "OverDrive（右手は譜面・ベースは音源）", scoreId: "overdrive-m1", rh: "score", lh: "score", swing: "straight", countIn: false, leadBars: 2, order: [] };
 PRESETS.push(OD_AUDIO, OD_MIX); // preset:13 / preset:14
+// 2026-12-13 みかさん「こんなのできるらしいけど、使える？」→ AIが音源を聞いて書いた譜面（歌メロ＋歌の無い所の和音）を右手に入れた試し。左手は overdrive-a1 のベースのまま。一覧には出さない（?practice=odcodex だけ）・作り方 tools/audio_trial/publish6.py
+const OD_CODEX = { ...OD_AUDIO, name: "OverDrive（AIが聞いて書いた試し）", scoreId: "overdrive-c1" };
 // 2026-12-09 みかさん「楽曲のデータをオンラインピアノフォルダに入れたら自動で作ってくれるシステム」→ songs/*.js（tools/add_song.py が作る）の曲を足す。
 //   1曲＝レッスン版（右手も左手も譜面どおり）＋コード譜。区切りの名前は add_song.py が節とコードを見比べて付けた（耳では確かめていない）
 const AUTO_SONGS = (window.PIANO_AUTO_SONGS || []).map(a => {
@@ -1306,7 +1309,7 @@ function student(code) {
 // ---- ひとりで練習（?practice=overdrive）----
 // 2026-11-18 みかさん「このOverDriveを実際のレッスン生がパソコンだかスマホだかで開けるようにしておいて」
 const params = new URLSearchParams(location.search);
-const PRACTICE_SONGS = { overdrive: OD_LESSON, timegoesby: TGB_LESSON, rouka: ROUKA_LESSON, itsumo: ITSUMO_LESSON, odtest: OD_AUDIO, odmix: OD_MIX, merry: MERRY_LESSON, tsutsumi: LESSON_PRESET };
+const PRACTICE_SONGS = { overdrive: OD_LESSON, timegoesby: TGB_LESSON, rouka: ROUKA_LESSON, itsumo: ITSUMO_LESSON, odtest: OD_AUDIO, odcodex: OD_CODEX, odmix: OD_MIX, merry: MERRY_LESSON, tsutsumi: LESSON_PRESET };
 AUTO_SONGS.forEach(a => { if (!PRACTICE_SONGS[a.key]) PRACTICE_SONGS[a.key] = a.lesson; });
 // 先生の今の設定をURLに入れる（r=メロディの音量・l=伴奏の音量・bpm・key・rh・lh）。開いた側は cleanSong で範囲を確かめてから使う
 const PRACTICE_FIELDS = { r: "rightVolume", l: "leftVolume", bpm: "bpm", key: "key", rh: "rh", lh: "lh", vr: "vocalRh", sw: "swing", tail: "tailBars" };
