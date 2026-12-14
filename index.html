@@ -289,6 +289,7 @@ summary{cursor:pointer;font-size:13px;color:var(--muted);min-height:32px}
 <script src="lesson-data-overdrive-mix.js?v=20261126b"></script>
 <script src="lesson-data-overdrive-codex.js?v=20261213a"></script>
 <script src="lesson-data-imagine-codex.js?v=20261214b"></script>
+<script src="lesson-data-tsutsumi-codex.js?v=20261214a"></script>
 <!-- AUTO-SONGS: tools/add_song.py が書き直す（~/オンラインピアノ に譜面を置くと曲が足される） -->
 <script src="songs/imagine.js?v=20261214b"></script>
 <!-- /AUTO-SONGS -->
@@ -588,6 +589,8 @@ const OD_MIX = { ...OD_PRESET, name: "OverDrive（右手は譜面・ベースは
 PRESETS.push(OD_AUDIO, OD_MIX); // preset:13 / preset:14
 // 2026-12-13 みかさん「こんなのできるらしいけど、使える？」→ AIが音源を聞いて書いた譜面（歌メロ＋歌の無い所の和音）を右手に入れた試し。左手は overdrive-a1 のベースのまま。一覧には出さない（?practice=odcodex だけ）・作り方 tools/audio_trial/publish6.py
 const OD_CODEX = { ...OD_AUDIO, name: "OverDrive（新しい版）", scoreId: "overdrive-c1" };
+// 2026-12-14 みかさん「作ってる途中で諦めちゃった『つつみ込むように』もできる?」→ イマジンと同じ作り方（音源から書き起こした譜面・歌だけメロディ側・歌の前にカウント）。いまのレッスン版（tsutsumi-v2）は変えていない。一覧には出さず ?practice=tsutsumi2／先生の画面は ?song=tsutsumi2
+const TSUTSUMI_NEW = { ...presetFromText({ name: "つつみ込むように…（新しい版）", meter: 4, bpm: 80, key: 0, rh: "arp", lh: "w", text: "[イントロ] | Fmaj7/G | % | F - Esus4 E7 | Am7 - C - | F - Esus4 E7 | Am7 - C - | F - Esus4 E7 | Am7 - C - | Em7 - - - | F - G - | Cmaj7 | % |\n[Aメロ1] | Cmaj7 | D7/C | Fm7/C | Cmaj7 | Cmaj7 | D7/C | Fm7/C | Cmaj7 |\n[Bメロ1] | Fmaj7 | Fm6 | Em7 | A - C/G - | F | Em7 | D - Em7 - | F - F/G E7 | E7 |\n[サビ1] | F - Esus4 E7 | Am7 - Gm7 C | F - Esus4 E7 | Am7 - Gm7 C | F - Esus4 E7 | Am7 - Gm7 C | D Em7 - - | F - F/G G |\n[間奏1] | Cmaj7 | % |\n[Aメロ2] | Cmaj7 | D7/C | Fm7/C | Cmaj7 | Cmaj7 | D7/C | Fm7/C | Cmaj7 |\n[Bメロ2] | Fmaj7 | Fm6 | Em7 | A - C/G - | F | Em7 | D - Em7 - | F - F/G E7 | E7 |\n[サビ2] | F - Esus4 E7 | Am7 - Gm7 C | F - Esus4 E7 | Am7 - Gm7 C | F - Esus4 E7 | Am7 - Gm7 C | D Em7 - - | F - F/G G | Bb | F/A - Fm7/Ab F/G |\n[間奏2] | E7 - - - | C - - - | E7 - - - | C - - - | E7 - - - | C - - - | Em7 - - - | E7 - - - |\n[Cメロ] | Fmaj7 | Fm6 | Em7 | A7 - A7/G - | D | Em7 - Em7 - | D - Em7 - | F | Bb | G7 - E7 - | E7 | F7 |\n[大サビ] | Gb - Fsus4 F7 | Bbm7 - Abm7 Db | Gb - Fsus4 F7 | Bbm7 - Abm7 Db | Gb - Fsus4 F7 | Bbm7 - Abm7 Db | Eb Fm7 - - | Gb - Gb/Ab F7 |\n[アウトロ] | Gb F7 - - | Bbm7 - Abm7 Db | Gb - Fsus4 F7 | Bbm7 - Abm7 Db | Gb - Fsus4 F7 | Bbm7 - Abm7 Db | Eb - - Fm7 | F7 - - - | Gb - F7 - | Bbm7 - Abm7 Db | Gb - Fsus4 F7 | Bbm7 - Abm7 Db | Gb - Fsus4 F7 | Db - - - | Fm7 - - - | F7 - - - |" }), scoreId: "tsutsumi-c1", rh: "score", lh: "score", countIn: false, leadBars: 2, order: [], rightVolume: 100, leftVolume: 50 };
 // 2026-12-14 イマジンは songs/imagine.js が imagine-c1（音源から書き起こした譜面）を使う。前の版（Piano Sheet Converter・imagine-a1）は一覧に出さず ?practice=imagine0 で開ける
 const IMG_OLD = { ...presetFromText({ name: "イマジン（前の版）", meter: 4, bpm: 67, key: 0, rh: "arp", lh: "w", text: "[イントロ] | Bm | % | D | G | D | G | D | G | D | G |\n[Aメロ1] | D | G | D | G | D | G | D | G |\n[Bメロ1] | G - Bm/F# - | Em | A | % |\n[Aメロ2] | D | G | D | G | D | G | D | G |\n[Bメロ2] | G - Bm - | Em | A | % |\n[サビ1] | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D |\n[間奏] | % | G | D | G | D | G | D | G |\n[Aメロ3] | D | G | D | G | D | G | D | G |\n[Bメロ3] | G - Bm/F# - | Em | A | % |\n[サビ2] | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D | % | % |\n[サビ3] | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - |\n[アウトロ] | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - D - | % |" }), scoreId: "imagine-a1", rh: "song", vocalRh: "riff", lh: "score", countIn: false, leadBars: 2, order: [] };
 // 2026-12-09 みかさん「楽曲のデータをオンラインピアノフォルダに入れたら自動で作ってくれるシステム」→ songs/*.js（tools/add_song.py が作る）の曲を足す。
@@ -1314,7 +1317,7 @@ function student(code) {
 // ---- ひとりで練習（?practice=overdrive）----
 // 2026-11-18 みかさん「このOverDriveを実際のレッスン生がパソコンだかスマホだかで開けるようにしておいて」
 const params = new URLSearchParams(location.search);
-const PRACTICE_SONGS = { overdrive: OD_LESSON, timegoesby: TGB_LESSON, rouka: ROUKA_LESSON, itsumo: ITSUMO_LESSON, odtest: OD_AUDIO, odcodex: OD_CODEX, imagine0: IMG_OLD, odmix: OD_MIX, merry: MERRY_LESSON, tsutsumi: LESSON_PRESET };
+const PRACTICE_SONGS = { overdrive: OD_LESSON, timegoesby: TGB_LESSON, rouka: ROUKA_LESSON, itsumo: ITSUMO_LESSON, odtest: OD_AUDIO, odcodex: OD_CODEX, imagine0: IMG_OLD, tsutsumi2: TSUTSUMI_NEW, odmix: OD_MIX, merry: MERRY_LESSON, tsutsumi: LESSON_PRESET };
 AUTO_SONGS.forEach(a => { if (!PRACTICE_SONGS[a.key]) PRACTICE_SONGS[a.key] = a.lesson; });
 if (PRACTICE_SONGS.imagine) PRACTICE_SONGS.imcodex = PRACTICE_SONGS.imagine; // 12/13に渡した試しのURLも同じ曲を開く
 // 先生の今の設定をURLに入れる（r=メロディの音量・l=伴奏の音量・bpm・key・rh・lh）。開いた側は cleanSong で範囲を確かめてから使う

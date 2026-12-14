@@ -4,10 +4,11 @@
   12/14 みかさん「メロディーラインがどれかが分かりにくかった」「歌が始まる時のカウントがなかった」
     → 歌とピアノの右手が同じ高さ（中央値がどちらもD4）で重なっていたので、歌だけを手1にして1オクターブ上げた
     → 歌が6拍より長く休んだあとに入る所の前に、スティックのカウント（手0・高さ127）を4つ
-使い方: python3 publish7.py <譜面.musicxml> <score_id> <出力.js>"""
+使い方: python3 publish7.py <譜面.musicxml> <score_id> <出力.js> [歌を上げる半音・既定12]"""
 import sys, json
 import xml.etree.ElementTree as ET
 SRC, SID, OUT = sys.argv[1:4]
+UP = int(sys.argv[4]) if len(sys.argv) > 4 else 12   # 歌を何半音上げるか。歌がもともと高い曲（つつみ込むように＝最高音が94）は 0
 root = ET.parse(SRC).getroot(); names = {p.get("id"): p.findtext("part-name") for p in root.iter("score-part")}
 out = []; bars = 0
 for part in root.findall("part"):
@@ -28,7 +29,7 @@ for part in root.findall("part"):
                 if p is not None:
                     mid = 12 * (1 + int(p.findtext("octave"))) + "C D EF G A B".index(p.findtext("step")) + int(float(p.findtext("alter", "0")))
                     hand = 2 if nm == "Piano" else 1
-                    if nm == "Voice": mid += 12
+                    if nm == "Voice": mid += UP
                     ties = [x.get("type") for x in el.findall("tie")]; key = (mid, hand, nm)
                     if "stop" in ties and key in open_:
                         open_[key][2] = round(t + cur + d - open_[key][0], 4)
