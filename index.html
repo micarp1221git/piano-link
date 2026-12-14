@@ -288,9 +288,9 @@ summary{cursor:pointer;font-size:13px;color:var(--muted);min-height:32px}
 <script src="lesson-data-overdrive-audio.js?v=20261127a"></script>
 <script src="lesson-data-overdrive-mix.js?v=20261126b"></script>
 <script src="lesson-data-overdrive-codex.js?v=20261213a"></script>
-<script src="lesson-data-imagine-codex.js?v=20261214a"></script>
+<script src="lesson-data-imagine-codex.js?v=20261214b"></script>
 <!-- AUTO-SONGS: tools/add_song.py が書き直す（~/オンラインピアノ に譜面を置くと曲が足される） -->
-<script src="songs/imagine.js?v=43225134"></script>
+<script src="songs/imagine.js?v=20261214b"></script>
 <!-- /AUTO-SONGS -->
 <script src="lesson-core.js?v=20261209a"></script>
 <script src="lesson-audio.js?v=20261126b"></script>
@@ -587,9 +587,9 @@ const OD_AUDIO = { ...OD_PRESET, name: "OverDrive（音源から読んだ試し�
 const OD_MIX = { ...OD_PRESET, name: "OverDrive（右手は譜面・ベースは音源）", scoreId: "overdrive-m1", rh: "score", lh: "score", swing: "straight", countIn: false, leadBars: 2, order: [] };
 PRESETS.push(OD_AUDIO, OD_MIX); // preset:13 / preset:14
 // 2026-12-13 みかさん「こんなのできるらしいけど、使える？」→ AIが音源を聞いて書いた譜面（歌メロ＋歌の無い所の和音）を右手に入れた試し。左手は overdrive-a1 のベースのまま。一覧には出さない（?practice=odcodex だけ）・作り方 tools/audio_trial/publish6.py
-const OD_CODEX = { ...OD_AUDIO, name: "OverDrive（AIが聞いて書いた試し）", scoreId: "overdrive-c1" };
-// 2026-12-13 みかさん「断然今回の方が合ってますね。これでイマジンお願いします」→ 同じ作り方（音源をAIが聞いて書いた譜面）のイマジン。右手＝歌＋ピアノの上の段・左手＝ピアノの下の段（コーラスは入れていない）。一覧には出さない（?practice=imcodex だけ）・作り方 tools/audio_trial/publish7.py
-const IMG_CODEX = { ...presetFromText({ name: "イマジン（AIが聞いて書いた試し）", meter: 4, bpm: 67, key: 0, rh: "arp", lh: "w", text: "[Intro] | N.C. | N.C. | D | G | D | G | D | G | D | G |\n[A] | D | G | D | G | D | G | D | G |\n[B] | G - D/F# - | Em7 | A | A7 |\n[A′] | D | G | D | G | D | G | D | G |\n[B′] | G - D/F# - | Em7 | A | A7 |\n[C] | G - A7 - | D - F# - | G - A7 - | D - F# - | G - A7 - | D - F# - | G - A7 - | D |\n[Interlude] | D | G | D | G | D | G | D | G |\n[A″] | D | G | D | G | D | G | D | G |\n[B″] | G - D/F# - | Em7 | A | A7 |\n[C′] | G - A7 - | D - F# - | G - A7 - | D - F# - | G - A7 - | D - F# - | G - A7 - |\n[Break] | D | % | % |\n[C″] | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - |\n[Coda] | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | A - - - | D - F# - | G - A - | D - F# - | G - A - |" }), scoreId: "imagine-c1", rh: "score", lh: "score", countIn: false, leadBars: 2, order: [], rightVolume: 100, leftVolume: 50 }; // 12/14 みかさん「メロディーラインがどれかが分かりにくかった」→ 歌だけがメロディ（1オクターブ上）・ピアノは伴奏側で小さめ
+const OD_CODEX = { ...OD_AUDIO, name: "OverDrive（新しい版）", scoreId: "overdrive-c1" };
+// 2026-12-14 イマジンは songs/imagine.js が imagine-c1（音源から書き起こした譜面）を使う。前の版（Piano Sheet Converter・imagine-a1）は一覧に出さず ?practice=imagine0 で開ける
+const IMG_OLD = { ...presetFromText({ name: "イマジン（前の版）", meter: 4, bpm: 67, key: 0, rh: "arp", lh: "w", text: "[イントロ] | Bm | % | D | G | D | G | D | G | D | G |\n[Aメロ1] | D | G | D | G | D | G | D | G |\n[Bメロ1] | G - Bm/F# - | Em | A | % |\n[Aメロ2] | D | G | D | G | D | G | D | G |\n[Bメロ2] | G - Bm - | Em | A | % |\n[サビ1] | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D |\n[間奏] | % | G | D | G | D | G | D | G |\n[Aメロ3] | D | G | D | G | D | G | D | G |\n[Bメロ3] | G - Bm/F# - | Em | A | % |\n[サビ2] | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D | % | % |\n[サビ3] | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - |\n[アウトロ] | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - A - | D - F# - | G - D - | % |" }), scoreId: "imagine-a1", rh: "song", vocalRh: "riff", lh: "score", countIn: false, leadBars: 2, order: [] };
 // 2026-12-09 みかさん「楽曲のデータをオンラインピアノフォルダに入れたら自動で作ってくれるシステム」→ songs/*.js（tools/add_song.py が作る）の曲を足す。
 //   1曲＝レッスン版（右手も左手も譜面どおり）＋コード譜。区切りの名前は add_song.py が節とコードを見比べて付けた（耳では確かめていない）
 const AUTO_SONGS = (window.PIANO_AUTO_SONGS || []).map(a => {
@@ -864,6 +864,8 @@ function setupAcc(send) {
     keep(); fillList(name);
   };
   $("songOpen").onclick = () => { const v = $("songList").value; openSong(v.startsWith("preset:") ? PRESETS[+v.slice(7)] : v ? savedSongs()[v] : SAMPLE); };
+  // 2026-12-14 みかさん「私が見る番の方は、修正した後に生徒さんに渡せるURLを発行するやつも付いてるのを」→ ?song=imagine で、先生の画面をその曲を開いた状態で出す（カレンダーに貼る用）
+  window.__openSongByKey = k => { const s = PRACTICE_SONGS[k]; return !!(s && openSong(s)); };
   $("songDel").onclick = () => {
     const v = $("songList").value; if (!v || v.startsWith("preset:")) return;
     if (!confirm(`「${v}」を消しますか？`)) return;
@@ -1312,8 +1314,9 @@ function student(code) {
 // ---- ひとりで練習（?practice=overdrive）----
 // 2026-11-18 みかさん「このOverDriveを実際のレッスン生がパソコンだかスマホだかで開けるようにしておいて」
 const params = new URLSearchParams(location.search);
-const PRACTICE_SONGS = { overdrive: OD_LESSON, timegoesby: TGB_LESSON, rouka: ROUKA_LESSON, itsumo: ITSUMO_LESSON, odtest: OD_AUDIO, odcodex: OD_CODEX, imcodex: IMG_CODEX, odmix: OD_MIX, merry: MERRY_LESSON, tsutsumi: LESSON_PRESET };
+const PRACTICE_SONGS = { overdrive: OD_LESSON, timegoesby: TGB_LESSON, rouka: ROUKA_LESSON, itsumo: ITSUMO_LESSON, odtest: OD_AUDIO, odcodex: OD_CODEX, imagine0: IMG_OLD, odmix: OD_MIX, merry: MERRY_LESSON, tsutsumi: LESSON_PRESET };
 AUTO_SONGS.forEach(a => { if (!PRACTICE_SONGS[a.key]) PRACTICE_SONGS[a.key] = a.lesson; });
+if (PRACTICE_SONGS.imagine) PRACTICE_SONGS.imcodex = PRACTICE_SONGS.imagine; // 12/13に渡した試しのURLも同じ曲を開く
 // 先生の今の設定をURLに入れる（r=メロディの音量・l=伴奏の音量・bpm・key・rh・lh）。開いた側は cleanSong で範囲を確かめてから使う
 const PRACTICE_FIELDS = { r: "rightVolume", l: "leftVolume", bpm: "bpm", key: "key", rh: "rh", lh: "lh", vr: "vocalRh", sw: "swing", tail: "tailBars" };
 const PRACTICE_TEXT = ["rh", "lh", "vr", "sw"];
@@ -1358,7 +1361,7 @@ function practice(key) {
 
 const room = params.get("room");
 if (room) student(room.replace(/[^a-z0-9]/g, ""));
-else if (!practice((params.get("practice") || "").toLowerCase())) teacher();
+else if (!practice((params.get("practice") || "").toLowerCase())) { teacher(); const sk = (params.get("song") || "").toLowerCase(); if (sk && window.__openSongByKey) window.__openSongByKey(sk); }
 </script>
 </body>
 </html>
