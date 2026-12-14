@@ -4,7 +4,7 @@
   12/14 みかさん「メロディーラインがどれかが分かりにくかった」「歌が始まる時のカウントがなかった」
     → 歌とピアノの右手が同じ高さ（中央値がどちらもD4）で重なっていたので、歌だけを手1にして1オクターブ上げた
     → 歌が6拍より長く休んだあとに入る所の前に、スティックのカウント（手0・高さ127）を4つ
-使い方: python3 publish7.py <譜面.musicxml> <score_id> <出力.js> [歌を上げる半音・既定12]"""
+使い方: python3 publish7.py <譜面.musicxml> <score_id> <出力.js> [歌を上げる半音・既定12] [足すカウントの始まりの拍をカンマで]"""
 import sys, json
 import xml.etree.ElementTree as ET
 SRC, SID, OUT = sys.argv[1:4]
@@ -45,6 +45,8 @@ for n in vo:
         c0 = (n[0] // 4) * 4 - 4 if n[0] % 4 < 2 else int(n[0]) - 4   # 小節の前半で入るなら前の1小節ぶん／後半で入るなら入る拍の前4拍
         counts += [[c0 + k, 127, 0.12, 0] for k in range(4)]; print("カウント", c0, "拍から／歌の入り", n[0])
     prev = max(prev or 0, n[0] + n[2])
+for c0 in [float(x) for x in (sys.argv[5].split(",") if len(sys.argv) > 5 and sys.argv[5] else [])]:   # 手で足すカウント（始まりの拍）。12/14 みかさん「カウントはAメロ前に。イントロでも歌ってるけど、歌詞のないところなので」
+    if not any(c[0] == c0 for c in counts): counts += [[c0 + k, 127, 0.12, 0] for k in range(4)]; print("カウント（手で足した）", c0, "拍から")
 out += counts
 d = {"id": SID, "bars": bars, "meter": 4, "notes": sorted(out)}
 if max(n[0] + n[2] for n in out) > bars * 4 + 1e-6: sys.exit("小節からはみ出す音があるので書きません")
