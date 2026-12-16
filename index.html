@@ -742,9 +742,16 @@ function teacher() {
   let code = null;
   try { code = localStorage.getItem("pianoRoom"); } catch (e) {}
   if (!code) { const c = "abcdefghjkmnpqrstuvwxyz23456789"; code = Array.from({ length: 6 }, () => c[Math.floor(Math.random() * c.length)]).join(""); try { localStorage.setItem("pianoRoom", code); } catch (e) {} }
-  const url = location.origin + location.pathname + "?room=" + code;
+  // 2026-12-16 みかさん「イマジンやってる人にはイマジンのリンクだけが開かれるように」＝生徒さんに渡すリンクに、いま開いている曲の名前（&song=imagine）を付ける
+  let url = location.origin + location.pathname + "?room=" + code;
   document.getElementById("studentUrl").textContent = url;
   document.getElementById("copy").onclick = () => navigator.clipboard.writeText(url).then(() => { document.getElementById("copy").textContent = "コピーしました"; });
+  const setStudentUrl = s => {
+    const key = s && s.scoreId ? Object.keys(PRACTICE_SONGS).find(k => PRACTICE_SONGS[k].scoreId === s.scoreId) : null;
+    url = location.origin + location.pathname + "?room=" + code + (key ? "&song=" + key : "");
+    document.getElementById("studentUrl").textContent = url;
+    document.getElementById("copy").textContent = "コピー";
+  };
 
   const conns = new Set();
   const dot = document.getElementById("tDot"), st = document.getElementById("tStatus");
@@ -814,6 +821,8 @@ function teacher() {
   showTab(lastTab === "acc" ? "acc" : "scale", true);
   lesson = new LessonPlayer("teacher", {api:accHead,practiceUrl,cleanSong,parseChord,transposeSym,send:broadcast,stopLegacy:()=>{stopAll();accHead.stop();}});
   window.lessonPlayer = lesson;
+  setStudentUrl(accHead.getFullSong());
+  document.addEventListener("piano-song-change", () => setStudentUrl(accHead.getFullSong()));
   window.addEventListener("pagehide",()=>lesson.audio.stop());
 }
 
@@ -1298,16 +1307,27 @@ function student(code) {
   show._lyric = document.getElementById("sLyric"); show._next = document.getElementById("sNext");
   let lesson;
   let peer = new Peer(), conn = null;
-  lesson = new LessonPlayer("student", {initialSong:TSUTSUMI_LESSON,cleanSong,parseChord,transposeSym,unlock,
+  // 2026-12-16 みかさん「イマジンのリンク送ったのにつつみこむようにになってる」＝リンクに曲の名前（&song=）があればその曲を最初から出す。無ければ、先生の曲が届くまで譜面を出さない
+  const firstSong = PRACTICE_SONGS[(params.get("song") || "").toLowerCase()] || null;
+  lesson = new LessonPlayer("student", {initialSong:firstSong||TSUTSUMI_LESSON,cleanSong,parseChord,transposeSym,unlock,
     send:ev=>{if(conn?.open)conn.send(ev);},stopLegacy:stopAll});
   window.lessonPlayer = lesson;
+  let waiting = !firstSong;
+  if (waiting) lesson.root.style.cssText = "visibility:hidden;height:0;overflow:hidden";
+  const arrived = ev => { if (waiting && ev && ev.type === "lesson-state") { waiting = false; lesson.root.style.cssText = ""; } };
   const clockTimer = setInterval(()=>{if(conn?.open)lesson.probe();},3000);
   window.addEventListener("pagehide",()=>{clearInterval(clockTimer);lesson.audio.stop();});
   const connect = () => {
     if (peer.destroyed) peer = new Peer();
     conn = peer.connect(PREFIX + code, { reliable: true });
     conn.on("open", () => { dot.classList.add("on"); st.textContent = "先生とつながりました"; lesson.onPeer(conn); conn.send({type:"lesson-ready"}); });
-    conn.on("data", ev => {if(!lesson.handle(ev,conn)){lesson.stop(false);if(lesson.audio.enabled)perform(ev,sKb,show);}});
+    conn.on("data", ev => {
+      // 2026-12-16 みかさん「生徒さんには1曲だけ」＝曲の名前つきのリンクで入った生徒さんには、先生がほかの曲を開いても、その曲を見せない
+      if (firstSong && ev && ev.type === "lesson-state") {
+        if (!ev.song || ev.song.scoreId !== firstSong.scoreId) { lesson.stop(false); st.textContent = "先生がこの曲を開くのを待っています"; return; }
+        st.textContent = "先生とつながりました";
+      }
+      arrived(ev);if(!lesson.handle(ev,conn)){lesson.stop(false);if(lesson.audio.enabled)perform(ev,sKb,show);}});
     conn.on("close", () => { lesson.stop(false); dot.classList.remove("on"); st.textContent = "つなぎ直しています…"; setTimeout(connect, 2000); });
   };
   peer.on("open", connect);
